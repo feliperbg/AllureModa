@@ -9,3 +9,8 @@
 **Vulnerability:** IDOR in `updateAddress` and `deleteAddress` allowed unauthorized modification of addresses.
 **Learning:** Model functions `update` and `delete` relied solely on ID, allowing bypass if the controller failed to verify ownership.
 **Prevention:** Modified model signatures to require `userId` and implemented `findFirst` check before mutation.
+
+## 2024-05-25 - IDOR in Wishlist Management
+**Vulnerability:** IDOR in `deleteWishlistItem` allowed unauthorized deletion of wishlist items.
+**Learning:** Similar to Address Management, the delete operation relied solely on ID. Controller was not passing `userId` to the model.
+**Prevention:** Enforce ownership checks in model layer using `findFirst` with `{ id, userId }` before performing delete operations.
