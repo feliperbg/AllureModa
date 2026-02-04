@@ -1,9 +1,7 @@
 
-const { PrismaClient } = require('@prisma/client');
+const { prisma } = require('../prisma/client');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-
-const prisma = new PrismaClient();
 
 // Função para gerar o token e enviá-lo como um cookie HttpOnly
 const generateTokenAndSetCookie = (userId, res) => {
@@ -31,6 +29,17 @@ const register = async (req, res) => {
     // Validação básica
     if (!firstName || !lastName || !email || !password) {
       return res.status(400).json({ message: 'Por favor, forneça todos os campos obrigatórios.' });
+    }
+
+    // Validação de formato de email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      return res.status(400).json({ message: 'Formato de e-mail inválido.' });
+    }
+
+    // Validação de força de senha
+    if (password.length < 8) {
+      return res.status(400).json({ message: 'A senha deve ter pelo menos 8 caracteres.' });
     }
 
     // Verifica se o usuário já existe
