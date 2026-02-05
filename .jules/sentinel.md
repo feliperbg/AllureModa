@@ -9,3 +9,8 @@
 **Vulnerability:** IDOR in `updateAddress` and `deleteAddress` allowed unauthorized modification of addresses.
 **Learning:** Model functions `update` and `delete` relied solely on ID, allowing bypass if the controller failed to verify ownership.
 **Prevention:** Modified model signatures to require `userId` and implemented `findFirst` check before mutation.
+
+## 2024-05-25 - Mass Assignment in Review Creation
+**Vulnerability:** `createReviewController` passed `req.body` directly to the Prisma model, allowing attackers to inject `userId` and create reviews on behalf of other users.
+**Learning:** Prisma models do not automatically strip extra fields if they match the schema. Middleware `protectRoute` populates `req.user`, but it's the controller's responsibility to use it.
+**Prevention:** Always destructure specific allowed fields from `req.body` in controllers and explicitly overwrite sensitive fields (like `userId`) with trusted values (e.g., `req.user.id`).
